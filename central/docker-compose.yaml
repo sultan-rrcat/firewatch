@@ -1,0 +1,121 @@
+# central/docker-compose.yaml
+services:
+  # ----------------------------------------
+  # 1. Frontend
+  # ----------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        HTTP_PROXY: ${HTTP_PROXY}
+        HTTPS_PROXY: ${HTTPS_PROXY}
+    container_name: firewatch_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - firewatch-net
+
+  # ----------------------------------------
+  # 2. Backend
+  # ----------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        HTTP_PROXY: ${HTTP_PROXY}
+        HTTPS_PROXY: ${HTTPS_PROXY}
+    container_name: firewatch_backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - KAFKA_BROKER_URL=kafka:9092
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - NO_PROXY=localhost,127.0.0.1
+      
+    volumes:
+      # Mount the heavy VLM models (Do not bake these!)
+      - ./backend/external/minicpm:/app/external/minicpm
+      # Mount the incident images so they survive container restarts
+      - ./backend/incident_images:/app/incident_images
+    depends_on:
+      - postgres
+      - kafka
+    restart: unless-stopped
+    networks:
+      - firewatch-net
+
+  # ----------------------------------------
+  # 3. PostgreSQL Database
+  # ----------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    container_name: firewatch-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-firewatch}
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - firewatch-net
+
+  # ----------------------------------------
+  # 4. Kafka Broker (KRaft Mode)
+  # ----------------------------------------
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: firewatch-kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://10.31.2.94:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - firewatch-net
+
+  # ----------------------------------------
+  # 5. Local Docker Registry
+  # ----------------------------------------
+  registry:
+    image: registry:2
+    container_name: firewatch-registry
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - registry_data:/var/lib/registry
+    networks:
+      - firewatch-net
+
+volumes:
+  pgdata:
+  kafka_data:
+  registry_data:
+
+networks:
+  firewatch-net:
+    driver: bridge

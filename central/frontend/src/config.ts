@@ -1,0 +1,1 @@
+export const BACKEND_API = import.meta.env.BACKEND_API ?? "http://localhost:8000";

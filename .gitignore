@@ -1,0 +1,5 @@
+.git_local
+.git_github
+__pycache__
+.*_cache
+.env

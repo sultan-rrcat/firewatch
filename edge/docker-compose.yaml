@@ -1,0 +1,25 @@
+services:
+  firewatch-edge:
+    build:
+      context: .
+      # Pulls variables from .env to use during the Dockerfile build process
+      args:
+        - HTTP_PROXY=${HTTP_PROXY}
+        - HTTPS_PROXY=${HTTPS_PROXY}
+        - NO_PROXY=${NO_PROXY}
+    container_name: firewatch_edge_inference
+    restart: always
+    # Automatically passes everything in .env to the container at runtime
+    env_file:
+      - .env
+    # ONLY UNCOMMENT 'devices' IF USING A PHYSICAL USB CAMERA
+    # devices:
+    #   - "/dev/video0:/dev/video0"
+    environment:
+      # Keep manual environment variables here that aren't in your .env
+      - PYTHONUNBUFFERED=1
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

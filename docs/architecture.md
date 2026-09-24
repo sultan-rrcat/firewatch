@@ -1,10 +1,11 @@
+```
 ======================================================================
 FIREWATCH AI: DISTRIBUTED EDGE-TO-CORE ARCHITECTURE (AIRGAPPED)
 ======================================================================
 
 [ EDGE NODE - Raspberry Pi 4 (4GB) ]
 Location: Camera Housing / Near CCTV
-Role: Real-time inference & event triggering
+Role: Real-time inference, Temporal Consensus & State Management
 
   ┌─────────────────┐
   │ CCTV Camera     │
@@ -20,15 +21,16 @@ Role: Real-time inference & event triggering
            │
            ▼
   ┌─────────────────────┐
-  │ Temporal Consensus  │
-  │ (Local Filtering)   │
+  │ Edge State Machine  │
+  │ (Temporal Consensus)│
+  │ - Evaluates Score   │
+  │ - Triggers Alarm    │
   └────────┬────────────┘
-           │ (If stable detection)
+           │ (JSON + B64 JPEG on events / Heartbeat every 3s)
            ▼
   ┌─────────────────────┐
   │ Kafka Producer      │
-  │ (C-bindings/Python) │
-  │ -> JSON + B64 JPEG  │
+  │ (confluent-kafka)   │
   └────────┬────────────┘
            │
 ======================================================================
@@ -36,12 +38,12 @@ Role: Real-time inference & event triggering
 ======================================================================
            │
            ▼
-[ CENTRAL SERVER (CORE) - High Compute Machine ]
-Role: Aggregation, Verification, Persistence & UI Serving
+[ CENTRAL SERVER (CORE) - High Compute Node / DB Server ]
+Role: Aggregation, Self-Healing Sync, Escalation, Persistence & UI
 
   ┌─────────────────────┐        ┌───────────────────────┐
   │ Kafka Broker        │ ◄───── │ Local Docker Registry │ 
-  │ (Topic: alerts)     │        │ (Update Edge Images)  │
+  │ (suspected_events)  │        │ (Update Edge Images)  │
   └────────┬────────────┘        └───────────────────────┘
            │
            ▼
@@ -50,14 +52,11 @@ Role: Aggregation, Verification, Persistence & UI Serving
   │ (Kafka Consumer)    │
   └────────┬────────────┘
            │
-           ├──► [ Verification ] ──► ┌─────────────────────┐
-           │                         │ MiniCPM-V Server    │
-           │                         │ (llama-server)      │
-           │                         └─────────────────────┘
            ▼
   ┌─────────────────────┐
-  │ Alarm State Machine │
-  │ (FastAPI Service)   │
+  │ Incident Manager    │
+  │ - Late-Joiner Sync  │
+  │ - Auto-Escalation   │
   └────────┬────────────┘
            │
     ┌──────┴───────┐
@@ -78,3 +77,4 @@ Role: Aggregation, Verification, Persistence & UI Serving
             │ - Static Images     │
             │ - Alert Toasts      │
             └─────────────────────┘
+```

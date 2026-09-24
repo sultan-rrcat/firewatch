@@ -11,12 +11,20 @@
         └── 📁db
             ├── schema.sql
         └── 📁external
-            ├── .gitkeep
+                ├── .gitkeep
         └── 📁incident_images
             ├── .gitkeep
         └── 📁logs
             ├── .gitkeep
         └── 📁models
+            └── 📁yolov26n
+                ├── best.engine
+                ├── best.onnx
+                ├── best.pt
+            └── 📁yolov26s
+                ├── best.engine
+                ├── best.onnx
+                ├── best.pt
             ├── .gitkeep
         └── 📁routes
             └── 📁__pycache__
@@ -25,24 +33,22 @@
             ├── contacts.py
             ├── edge.py
             ├── incidents.py
-            ├── rtsp.py
             ├── settings.py
-            ├── upload.py
             ├── users.py
         └── 📁services
             └── 📁__pycache__
-            ├── alarm_registry.py
-            ├── alarm_service.py
-            ├── inference_service.py
+            ├── incident_service.py
             ├── kafka_consumer_service.py
-            ├── vlm_service.py
+            ├── ws_manager.py
         └── 📁tests
+            └── 📁__pycache__
             ├── test_consensus.py
             ├── test_db.py
             ├── test_vlm.py
         └── 📁uploads
             ├── .gitkeep
         ├── __init__.py
+        ├── agent-env-requirements.txt
         ├── app.py
         ├── config.py
         ├── debug.py
@@ -79,19 +85,18 @@
                     ├── separator.tsx
                     ├── sheet.tsx
                     ├── table.tsx
-                ├── CameraCard.tsx
                 ├── CreateUserDialog.tsx
                 ├── EdgeCameraCard.tsx
                 ├── Navbar.tsx
                 ├── NotificationMenu.tsx
                 ├── ProtectedRoute.tsx
-                ├── RTSPCameraCard.tsx
                 ├── SettingsMenu.tsx
                 ├── SummaryCard.tsx
                 ├── TimelineDrawer.tsx
                 ├── UserMenu.tsx
             └── 📁context
                 ├── AuthContext.tsx
+                ├── CameraAlarmContext.tsx
             └── 📁hooks
                 ├── useCameraAlarm.ts
             └── 📁lib
@@ -144,10 +149,6 @@
         └── 📁core
             └── 📁__pycache__
             ├── config.py
-        └── 📁db
-            ├── .gitkeep
-        └── 📁external
-            ├── .gitkeep
         └── 📁input
             ├── test_fullhd.mp4
         └── 📁logs
@@ -162,12 +163,14 @@
         └── 📁tests
             └── 📁__pycache__
             ├── conftest.py
+            ├── test_edge_logic.py
             ├── test_inference.py
         ├── requirements.txt
     ├── .dockerignore
-    ├── .env
     ├── .env.example
     ├── .gitignore
-    ├── Dockerfile
-    └── Readme.md
+    ├── docker-compose.yaml
+    ├── Readme.md
+    └── 📁app
+        ├── Dockerfile
 ```

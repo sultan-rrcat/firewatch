@@ -57,7 +57,7 @@ export default function SupportPage() {
                             
                             {/* Documentation Card */}
                             <a 
-                                href="http://10.10.30.65:3000/trainee-ai-ml/fire-smoke-engine.git" 
+                                href="http://10.10.30.65:3000/trainee-ai-ml/firewatch.git" 
                                 target="_blank" 
                                 rel="noopener noreferrer" 
                                 className="group block cursor-pointer bg-zinc-950/40 rounded-xl border border-zinc-800/40 p-5 hover:bg-zinc-900/50 transition-all duration-200"

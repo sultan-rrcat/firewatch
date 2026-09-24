@@ -1,5 +1,6 @@
+// src/components/SettingsMenu.tsx (Refactored)
 import { useState, useEffect } from "react";
-import { Settings, Save, Loader2, HardDrive, Clock, ShieldAlert } from "lucide-react";
+import { Settings, Save, Loader2, HardDrive, ShieldAlert } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import {
@@ -14,11 +15,7 @@ import { BACKEND_API } from "../config";
 import { useAuth } from "../context/AuthContext";
 
 type SystemConfig = {
-  confirm_after_secs: number;
-  clear_after_secs: number;
   escalate_after_secs: number;
-  cooldown_confirmed_secs: number;
-  cooldown_escalated_secs: number;
   retention_days_limit: number;
   storage_warning_gb: number;
 };
@@ -85,14 +82,14 @@ export function SettingsMenu() {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-120 bg-zinc-950 border border-zinc-800/50 text-zinc-100 p-0 shadow-2xl rounded-2xl overflow-hidden gap-0">
+      <DialogContent className="sm:max-w-md bg-zinc-950 border border-zinc-800/50 text-zinc-100 p-0 shadow-2xl rounded-2xl overflow-hidden gap-0">
         <div className="px-6 py-5 border-b border-zinc-800/50 bg-zinc-950/50 backdrop-blur-md">
           <DialogHeader>
             <DialogTitle className="text-lg font-medium text-zinc-100">
               System Configuration
             </DialogTitle>
             <DialogDescription className="text-sm text-zinc-500">
-              Manage alarm timings, dispatch throttling, and storage retention.
+              Manage central alarm escalations and data retention.
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -106,65 +103,19 @@ export function SettingsMenu() {
           ) : (
             <div className="space-y-8">
               
-              {/* State Machine Timings */}
+              {/* Human Escalation Timings */}
               <section className="space-y-4">
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="h-4 w-4 text-zinc-400" />
-                  <h3 className="text-xs font-medium text-zinc-400 tracking-wide">State Machine Timings</h3>
+                  <h3 className="text-xs font-medium text-zinc-400 tracking-wide">Incident Escalation</h3>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-3">
                   <div className="space-y-2 rounded-lg border border-zinc-800/30 bg-zinc-900/20 p-3">
-                    <label className="text-xs text-zinc-400 font-medium">Confirm (s)</label>
-                    <Input
-                      type="number"
-                      value={config.confirm_after_secs}
-                      onChange={(e) => handleChange("confirm_after_secs", e.target.value)}
-                      className="h-8 bg-zinc-950 border-zinc-800 focus:border-zinc-700 text-sm text-zinc-100 shadow-inner rounded-md"
-                    />
-                  </div>
-                  <div className="space-y-2 rounded-lg border border-zinc-800/30 bg-zinc-900/20 p-3">
-                    <label className="text-xs text-zinc-400 font-medium">Clear (s)</label>
-                    <Input
-                      type="number"
-                      value={config.clear_after_secs}
-                      onChange={(e) => handleChange("clear_after_secs", e.target.value)}
-                      className="h-8 bg-zinc-950 border-zinc-800 focus:border-zinc-700 text-sm text-zinc-100 shadow-inner rounded-md"
-                    />
-                  </div>
-                  <div className="space-y-2 rounded-lg border border-zinc-800/30 bg-zinc-900/20 p-3">
-                    <label className="text-xs text-zinc-400 font-medium">Escalate (s)</label>
+                    <label className="text-xs text-zinc-400 font-medium">Auto-Escalate Unacknowledged Alarms (Seconds)</label>
                     <Input
                       type="number"
                       value={config.escalate_after_secs}
                       onChange={(e) => handleChange("escalate_after_secs", e.target.value)}
-                      className="h-8 bg-zinc-950 border-zinc-800 focus:border-zinc-700 text-sm text-zinc-100 shadow-inner rounded-md"
-                    />
-                  </div>
-                </div>
-              </section>
-
-              {/* Cooldown Overrides */}
-              <section className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-zinc-400" />
-                  <h3 className="text-xs font-medium text-zinc-400 tracking-wide">Dispatch Cooldowns</h3>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2 rounded-lg border border-zinc-800/30 bg-zinc-900/20 p-3">
-                    <label className="text-xs text-zinc-400 font-medium">Confirmed Delay (s)</label>
-                    <Input
-                      type="number"
-                      value={config.cooldown_confirmed_secs}
-                      onChange={(e) => handleChange("cooldown_confirmed_secs", e.target.value)}
-                      className="h-8 bg-zinc-950 border-zinc-800 focus:border-zinc-700 text-sm text-zinc-100 shadow-inner rounded-md"
-                    />
-                  </div>
-                  <div className="space-y-2 rounded-lg border border-zinc-800/30 bg-zinc-900/20 p-3">
-                    <label className="text-xs text-zinc-400 font-medium">Escalated Delay (s)</label>
-                    <Input
-                      type="number"
-                      value={config.cooldown_escalated_secs}
-                      onChange={(e) => handleChange("cooldown_escalated_secs", e.target.value)}
                       className="h-8 bg-zinc-950 border-zinc-800 focus:border-zinc-700 text-sm text-zinc-100 shadow-inner rounded-md"
                     />
                   </div>

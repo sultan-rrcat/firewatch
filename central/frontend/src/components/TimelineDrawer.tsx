@@ -1,3 +1,4 @@
+// src/components/TimelineDrawer.tsx (Updated STATUS_COLORS)
 import { useState } from "react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet"
 import type { Incident, IncidentEvent } from "../types/incident"
@@ -9,8 +10,6 @@ type Props = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-    suspected:  "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    verifying:  "bg-blue-500/10   text-blue-400   border-blue-500/20",
     confirmed:  "bg-orange-500/10 text-orange-400 border-orange-500/20",
     acknowledged: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     escalated:  "bg-red-500/10    text-red-400    border-red-500/20",

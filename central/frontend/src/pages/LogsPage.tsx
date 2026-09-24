@@ -36,14 +36,13 @@ const PAGE_SIZE = 10;
 const col = createColumnHelper<Incident>();
 
 const STATUS_STYLES: Record<string, string> = {
-    suspected: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    verifying: "bg-blue-500/10   text-blue-400   border-blue-500/20",
     confirmed: "bg-orange-500/10 text-orange-400 border-orange-500/20",
     escalated: "bg-red-500/10    text-red-400    border-red-500/20",
     clear:     "bg-zinc-500/10   text-zinc-400   border-zinc-500/20",
 };
 
-const ALL_STATUSES: IncidentStatus[] = ["suspected", "verifying", "confirmed", "escalated", "clear"];
+const ALL_STATUSES: IncidentStatus[] = ["confirmed", "escalated", "clear"];
+
 
 function formatDuration(ms: number) {
     const s = Math.floor(ms / 1000);

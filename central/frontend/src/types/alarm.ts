@@ -1,12 +1,6 @@
-// types/alarm.ts
+// src/types/alarm.ts
 
-export type DetectionMessage = {
-    type: "detection";
-    detections: string[];       // ["fire", "smoke"]
-    image_url?: string;
-}
-
-export type AlarmState = "clear" | "suspected" | "verifying"| "confirmed" | "escalated" | "acknowledged";
+export type AlarmState = "clear" | "confirmed" | "escalated" | "acknowledged";
 
 export type AlarmMessage = {
     type: "alarm";
@@ -17,6 +11,4 @@ export type AlarmMessage = {
     timestamp: number;
 }
 
-export type WSMessage = DetectionMessage | AlarmMessage;
-
-// What the UI actually cares about
+export type WSMessage = AlarmMessage;

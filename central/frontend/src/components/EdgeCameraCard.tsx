@@ -59,20 +59,6 @@ export default function EdgeCameraCard({ id, name, location, onEdit }: EdgeCamer
             footerText: "text-zinc-600",
             pulse: false,
         },
-        suspected: {
-            border: "border-yellow-500/50",
-            headerBg: "bg-yellow-950/20",
-            badge: { text: "⚠️ SMOKE / HEAT DETECTED", classes: "bg-yellow-500/10 border-yellow-500/50 text-yellow-500" },
-            footerText: "text-yellow-600",
-            pulse: false,
-        },
-        verifying: {
-            border: "border-blue-500/50",
-            headerBg: "bg-blue-950/20",
-            badge: { text: "🧠 VLM VERIFYING THREAT", classes: "bg-blue-500/10 border-blue-500/50 text-blue-400" },
-            footerText: "text-blue-500",
-            pulse: true,
-        },
         confirmed: {
             border: "border-red-500/60",
             headerBg: "bg-red-950/20",
@@ -145,15 +131,31 @@ export default function EdgeCameraCard({ id, name, location, onEdit }: EdgeCamer
                 )}
 
                 {latestImageUrl ? (
-                    <img
-                        src={`${BACKEND_API}${latestImageUrl}`}
-                        alt="Latest edge-node detection frame"
-                        className="w-full h-full object-cover"
-                    />
+                    <>
+                        <img
+                            src={`${BACKEND_API}${latestImageUrl}`}
+                            alt="Latest edge-node detection frame"
+                            // If offline, turn the image grey, blurry, and dim
+                            className={`w-full h-full object-cover transition-all duration-700 ${!online ? "opacity-30 grayscale blur-[2px]" : ""}`}
+                        />
+                        {!online && (
+                            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center">
+                                <div className="h-14 w-14 rounded-full bg-zinc-950/90 border border-zinc-700 flex items-center justify-center mb-3 text-zinc-400 shadow-2xl">
+                                    <WifiOff className="h-6 w-6" />
+                                </div>
+                                <span className="text-sm font-black text-white tracking-widest uppercase drop-shadow-[0_2px_2px_rgba(0,0,0,1)]">
+                                    Connection Lost
+                                </span>
+                                <span className="text-[10px] font-bold text-zinc-300 mt-1 uppercase tracking-widest drop-shadow-[0_2px_2px_rgba(0,0,0,1)]">
+                                    Showing Last Known State
+                                </span>
+                            </div>
+                        )}
+                    </>
                 ) : (
                     <div className="flex flex-col items-center justify-center p-8 text-center">
                         <div className="h-12 w-12 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center mb-4 text-zinc-500 shadow-xl">
-                            <RadioTower className={`h-5 w-5 ${online ? "text-emerald-600" : "text-zinc-600"}`} />
+                            {online ? <RadioTower className="h-5 w-5 text-emerald-600" /> : <WifiOff className="h-5 w-5 text-zinc-600" />}
                         </div>
                         <p className="text-[12px] font-medium tracking-wide text-zinc-400">
                             {online ? "Monitoring — no fire or smoke detected" : "Edge node offline"}
@@ -163,8 +165,8 @@ export default function EdgeCameraCard({ id, name, location, onEdit }: EdgeCamer
                                 Awaiting next event from edge node
                             </p>
                         )}
-                        {edgeIp && (
-                            <p className="text-[10px] text-zinc-600 mt-1.5 font-mono">{edgeIp}</p>
+                        {!online && edgeIp && (
+                            <p className="text-[10px] text-zinc-600 mt-1.5 font-mono">Last IP: {edgeIp}</p>
                         )}
                     </div>
                 )}

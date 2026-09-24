@@ -1,4 +1,6 @@
-export type IncidentStatus = "suspected" | "verifying" | "confirmed" | "escalated" | "clear"
+// src/types/incident.ts
+
+export type IncidentStatus = "confirmed" | "escalated" | "clear";
 
 export type IncidentEvent = {
     state: IncidentStatus;
@@ -19,7 +21,7 @@ export type Incident = {
     ended_at: string | null;
     acknowledged?: boolean;
     acknowledged_by?: string | null;
-    acknowledged_at?: string
+    acknowledged_at?: string;
 };
 
 export type IncidentSummary = {
@@ -27,4 +29,4 @@ export type IncidentSummary = {
     confirmed: number;
     escalated: number;
     last_alarm: string | null;
-}
+};

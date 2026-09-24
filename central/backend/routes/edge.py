@@ -6,7 +6,6 @@ from pydantic import BaseModel
 import core.db as db
 from core.security import get_current_user
 from core.logging import setup_logging
-from services.alarm_registry import ACTIVE_ENGINES
 import config
 
 logger = setup_logging()

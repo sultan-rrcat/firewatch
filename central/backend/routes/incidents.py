@@ -6,8 +6,6 @@ from fastapi import APIRouter, HTTPException, Depends
 from fastapi.responses import JSONResponse
 import core.db as db
 from core.security import get_current_user
-from services.alarm_registry import ACTIVE_ENGINES
-from services.alarm_service import AlarmState
 from services.ws_manager import broadcast_detections
 import time
 
@@ -125,12 +123,7 @@ async def acknowledge_incident(
 ):
     async with db.db_pool.acquire() as conn:
         row = await conn.fetchrow(
-            """
-            SELECT camera_id
-            FROM incidents
-            WHERE id = $1::uuid
-            """,
-            incident_id,
+            "SELECT camera_id FROM incidents WHERE id = $1::uuid", incident_id
         )
         if not row:
             raise HTTPException(404, "Incident not found")
@@ -150,25 +143,19 @@ async def acknowledge_incident(
         )
 
     camera_id = str(row["camera_id"])
-    engine = ACTIVE_ENGINES.get(camera_id)
-
-    if engine:
-        engine.acknowledged = True
-        engine._transition(AlarmState.ACKNOWLEDGED)
-        
-        
-        # Instantly update all connected browser tabs
-        import asyncio
-        loop = asyncio.get_running_loop()
-        asyncio.run_coroutine_threadsafe(
-            broadcast_detections(camera_id, {
-                "type": "alarm",
-                "alarm": AlarmState.ACKNOWLEDGED.value,
-                "detections": [],
-                "timestamp": time.time(),
-                "incident_id": incident_id
-            }),
-            loop
-        )
+    
+    # Instantly update all connected browser tabs
+    import asyncio
+    loop = asyncio.get_running_loop()
+    asyncio.run_coroutine_threadsafe(
+        broadcast_detections(camera_id, {
+            "type": "alarm",
+            "alarm": "acknowledged", # Hardcoded string, no Enum needed
+            "detections": [],
+            "timestamp": time.time(),
+            "incident_id": incident_id
+        }),
+        loop
+    )
 
     return {"status": "success"}

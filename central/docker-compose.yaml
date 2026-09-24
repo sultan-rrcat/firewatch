@@ -1,4 +1,6 @@
 # central/docker-compose.yaml
+name: firewatch
+
 services:
   # ----------------------------------------
   # 1. Frontend
@@ -7,9 +9,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        HTTP_PROXY: ${HTTP_PROXY}
-        HTTPS_PROXY: ${HTTPS_PROXY}
+      # args:
+      #   HTTP_PROXY: ${HTTP_PROXY}
+      #   HTTPS_PROXY: ${HTTPS_PROXY}
     container_name: firewatch_frontend
     ports:
       - "3000:80"
@@ -41,8 +43,6 @@ services:
       - NO_PROXY=localhost,127.0.0.1
       
     volumes:
-      # Mount the heavy VLM models (Do not bake these!)
-      - ./backend/external/minicpm:/app/external/minicpm
       # Mount the incident images so they survive container restarts
       - ./backend/incident_images:/app/incident_images
     depends_on:

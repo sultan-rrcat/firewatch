@@ -1,5 +1,6 @@
 .git_local
 .git_github
+.git_gitea/
 __pycache__
 .*_cache
 .env

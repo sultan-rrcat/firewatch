@@ -1,4 +1,9 @@
+opencv-python-headless
+numpy
+scipy
 onnxruntime
-opencv-python
 confluent-kafka
+requests
+pydantic>=2.0
+pydantic-settings
 python-dotenv

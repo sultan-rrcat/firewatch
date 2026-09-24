@@ -1,23 +1,38 @@
+name: firewatch-edge
+
 services:
-  firewatch-edge:
+  edge:
     build:
       context: .
-      # Pulls variables from .env to use during the Dockerfile build process
+      dockerfile: app/Dockerfile
+      # Proxy args for pip during build (corporate network support)
       args:
-        - HTTP_PROXY=${HTTP_PROXY}
-        - HTTPS_PROXY=${HTTPS_PROXY}
-        - NO_PROXY=${NO_PROXY}
+        - HTTP_PROXY=${HTTP_PROXY:-}
+        - HTTPS_PROXY=${HTTPS_PROXY:-}
+        - NO_PROXY=${NO_PROXY:-}
     container_name: firewatch_edge_inference
-    restart: always
-    # Automatically passes everything in .env to the container at runtime
+    restart: unless-stopped
+
+    # Loads all vars from .env into the container at runtime
     env_file:
       - .env
-    # ONLY UNCOMMENT 'devices' IF USING A PHYSICAL USB CAMERA
+
+    environment:
+      - PYTHONUNBUFFERED=1  # Ensures logs flush to stdout immediately
+
+    # ONLY uncomment if using a physical USB camera (not RTSP/video file)
     # devices:
     #   - "/dev/video0:/dev/video0"
-    environment:
-      # Keep manual environment variables here that aren't in your .env
-      - PYTHONUNBUFFERED=1
+
+    volumes:
+      # Persist logs to host so they survive container restarts
+      - ./app/logs:/edge/app/logs
+      # Persist input videos if you want to swap them without rebuilding
+      # - ./app/input:/edge/app/input
+
+    # Use host networking if camera is on LAN via RTSP
+    # network_mode: host
+
     logging:
       driver: "json-file"
       options:

@@ -17,6 +17,9 @@ FROM nginx:alpine
 # Copy the compiled static assets from the builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
 
+# Copy custom Nginx config for SPA fallback
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
 # Expose port 80 for Nginx
 EXPOSE 80
 
